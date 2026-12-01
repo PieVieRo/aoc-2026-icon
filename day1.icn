@@ -1,0 +1,28 @@
+procedure main() 
+    local INPUT_FILE, input, num, ids, sorted_ids;
+
+    INPUT_FILE := "day1.txt"
+    input := open(INPUT_FILE) | stop("Couldn't open ", INPUT_FILE)
+
+    ids := table(0);
+
+    every num := integer(!input) do {
+        if member(ids, num) then 
+            ids[num] +:= 1 
+        else 
+            insert(ids, num, 1)
+    }
+    
+    sorted_ids := sort(ids, 4);
+    
+    write("PART 1: ", part_1(sorted_ids))
+    write("PART 2: ", part_2(sorted_ids))
+end
+
+procedure part_1(ids) 
+    return ids[-2] * ids[-4] * ids[-6]
+end
+
+procedure part_2(ids) 
+    return ids[1] * ids[3] * ids[5]
+end
