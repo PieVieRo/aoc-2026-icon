@@ -1,0 +1,51 @@
+procedure main() 
+    local INPUT_FILE, input;
+
+    INPUT_FILE := "day2_test.txt"
+    input := open(INPUT_FILE) | stop("Couldn't open ", INPUT_FILE)
+    input := map(!input, "roygbv", "612345")
+    
+    write("PART 1: ", part_1(input))
+    write("PART 2: ", part_2(input))
+end
+
+procedure part_1(input) 
+    return calculate_distance(input)
+end
+
+procedure part_2(input) 
+    input := reverse(sortstr(input))
+    return calculate_distance(input)
+end
+
+procedure calculate_distance(program)
+    local total, current_pos, a, distance
+
+    total := 0;
+    current_pos := 0;
+
+    every a := integer(!program) do {
+        distance := mod(a-current_pos, 6)
+        if distance = 0 then distance := 6;
+        total +:= distance
+        current_pos +:= distance
+        current_pos := mod(current_pos, 6)
+    }
+
+    return total
+end
+
+procedure sortstr(s)
+    local L, r
+
+    L := []
+    every put(L, !s)
+    r := ""
+    every r ||:= !sort(L)
+
+    return r
+end
+
+procedure mod(a, m)
+    return (a % m + m) % m
+end
