@@ -1,0 +1,63 @@
+link numbers
+
+procedure main() 
+    local INPUT_FILE, input, lines, GRID_SIZE, row, trees, tree_set, col, line
+    
+    INPUT_FILE := "day3.txt"
+    input := open(INPUT_FILE) | stop("Couldn't open ", INPUT_FILE)
+
+    lines := []
+    every put(lines, !input) # I have to do it just to get the grid_size bruhhhhh
+    GRID_SIZE := *lines[1]
+
+    row := 1
+    trees := []
+    tree_set := set()
+    every line := !lines do {
+        every col := find("#", line) do {
+            put(trees, [col, row])
+            insert(tree_set, col * 1000 + row)
+        }
+        row +:= 1
+    }
+
+    write("PART 1: ", part_1(trees, tree_set, GRID_SIZE))
+    write("PART 2: ", part_2(trees, tree_set, GRID_SIZE))
+end
+
+procedure part_1(trees, tree_set, GRID_SIZE)
+    local squares, i_1, i_2, t_1, t_2, side
+
+    squares := 0
+    every i_1 := 1 to *trees &
+      i_2 := i_1+1 to min(i_1+GRID_SIZE, *trees) &
+      trees[i_1][2] = trees[i_2][2] do {
+        t_1 := trees[i_1]
+        t_2 := trees[i_2]
+
+        side := t_2[1] - t_1[1]
+        if member(tree_set, t_1[1]*1000 + t_1[2]+side) &
+          member(tree_set, t_2[1]*1000 + t_2[2]+side) then squares+:=1
+    }
+    return squares
+end
+
+procedure part_2(trees, tree_set, GRID_SIZE)
+    local squares, t_1, t_2, i_1, i_2, side, drop
+
+    squares := 0
+    every i_1 := 1 to *trees &
+      i_2 := i_1+1 to *trees do {
+        t_1 := trees[i_1]
+        t_2 := trees[i_2]
+
+        side := t_2[1] - t_1[1]
+        drop := t_2[2] - t_1[2]
+        if 0 < side & 0 <= drop & 
+          0 < t_1[1]-drop <= GRID_SIZE & 0 < t_1[2]+side <= GRID_SIZE &
+          0 < t_2[1]-drop <= GRID_SIZE & 0 < t_2[2]+side <= GRID_SIZE &
+          member(tree_set, (t_1[1]-drop)*1000 + t_1[2]+side) &
+          member(tree_set, (t_2[1]-drop)*1000 + t_2[2]+side) then squares+:=1
+    }
+    return squares
+end
