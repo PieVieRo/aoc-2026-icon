@@ -1,0 +1,109 @@
+procedure main() 
+    local INPUT_FILE, input, buttons, button;
+
+    INPUT_FILE := "day5.txt"
+    input := open(INPUT_FILE) | stop("Couldn't open ", INPUT_FILE)
+
+    buttons := []
+
+    !input ? {
+        while tab(find('[')) do {
+            move(1)
+            button := tab(find(']'))
+            if button[1] == '*' then put(buttons, [mul, button[-1]])
+            else if button[1] == '/' then put(buttons, [div, button[-1]])
+            else case button of {
+                !&digits: put(buttons, [append, button[1]])
+                "oct": put(buttons, [oct])
+                "bksp": put(buttons, [bksp])
+                default: put(buttons, [conv, button[1], button[-1]])
+            }
+        }
+    }
+
+    write("PART 1: ", part_1(buttons))
+    write("PART 2: ", part_2(buttons))
+end
+
+procedure part_1(buttons) 
+    local values, temps, value, op, total
+
+    values := set([0])
+    every 1 to 3 do {
+        temps := set()
+        every value := !values do {
+            every op := !buttons do {
+                insert(temps, integer(case *op of {
+                    1: op[1](value)
+                    2: op[1](value, op[2])
+                    3: op[1](value, op[2], op[3])
+                }))
+            }
+        }
+        values ++:= temps
+    }
+    total := 0
+    every total +:= !values
+    return total
+end
+
+procedure part_2(buttons) 
+    local values, temps, value, op, total
+
+    values := set([0])
+    repeat { # it's horribly unoptimized but it's fast enough
+        temps := set()
+        every value := !values do {
+            every op := !buttons do {
+                insert(temps, 10000 > integer(case *op of {
+                    1: op[1](value)
+                    2: op[1](value, op[2])
+                    3: op[1](value, op[2], op[3])
+                }))
+            }
+        }
+        if *(temps -- values) = 0 then break
+        values ++:= temps
+    }
+    total := 0
+    every total +:= !values
+    return total
+end
+
+procedure append(a, i)
+    return a * 10 + i
+end
+
+procedure mul(a, i)
+    return a * i
+end
+
+procedure div(a, i)
+    return a / i
+end
+
+# Technically there is already a function in the standard library,
+# that converts bases, but this one should be faster
+procedure oct(a)
+    local res, place
+    res := 0
+    place := 1
+    while a > 0 do {
+        res +:= (a%8) * place
+        a := a/8
+        place *:= 10
+    }
+    return res
+end
+
+procedure conv(a, from, to_)
+    return map(a, from, to_)
+end
+
+procedure bksp(a)
+    return case string(a) of {
+        !&digits: "0"
+        default: a[1:-1]
+    }
+end
+
