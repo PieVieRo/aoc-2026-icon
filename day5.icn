@@ -48,12 +48,13 @@ procedure part_1(buttons)
 end
 
 procedure part_2(buttons) 
-    local values, temps, value, op, total
+    local values, temps, value, op, total, new
 
     values := set([0])
-    repeat { # it's horribly unoptimized but it's fast enough
+    new := set([0])
+    repeat {
         temps := set()
-        every value := !values do {
+        every value := !new do {
             every op := !buttons do {
                 insert(temps, 10000 > integer(case *op of {
                     1: op[1](value)
@@ -62,8 +63,8 @@ procedure part_2(buttons)
                 }))
             }
         }
-        if *(temps -- values) = 0 then break
-        values ++:= temps
+        if *(new := temps -- values) = 0 then break
+        values ++:= new
     }
     total := 0
     every total +:= !values
